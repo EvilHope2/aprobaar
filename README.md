@@ -1,36 +1,118 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# Learnix
 
-## Getting Started
+Marketplace de cursos estilo Udemy/Hotmart orientado a Argentina, construido con Next.js App Router.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (compatible con requisito 14+)
+- TypeScript
+- TailwindCSS + shadcn/ui
+- Zustand (fallback demo)
+- Supabase integrado (Auth, DB, Storage)
+
+## Scripts
+
+- `npm run dev`: desarrollo
+- `npm run build`: build producción
+- `npm run lint`: lint
+
+## Variables de entorno
+
+Copiar `.env.example` a `.env.local`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Variables:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `NEXT_PUBLIC_DEMO_MODE=true`: usa store local mock end-to-end.
+- `NEXT_PUBLIC_SUPABASE_URL`: URL del proyecto Supabase.
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: anon key de Supabase.
+- `SUPABASE_SERVICE_ROLE_KEY`: service key (solo server/admin).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Modo demo (paso 1)
 
-## Learn More
+Por defecto corre en modo demo (`NEXT_PUBLIC_DEMO_MODE=true`) con datos seed locales.
 
-To learn more about Next.js, take a look at the following resources:
+Credenciales demo:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Admin: `admin@learnix.ar` / `admin123`
+- Docente: `sofia@learnix.ar` / `teacher123`
+- Alumno: `lucia@learnix.ar` / `student123`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Funcionalidades incluidas en demo:
 
-## Deploy on Vercel
+- Roles: alumno/docente/admin
+- Registro/login email+password
+- Home comercial con banners editables
+- Catálogo con búsqueda y filtros
+- Detalle de curso con preview, cupón y compra demo
+- Mis cursos + progreso por lección
+- Aprender por curso (video/pdf/text + descarga)
+- Panel docente (crear/editar cursos, estados, métricas demo)
+- Admin (banners CRUD, moderación cursos, usuarios)
+- Reseñas (habilitadas al completar curso)
+- Middleware de guard por rol
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Rutas
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `/`
+- `/cursos`
+- `/curso/[id]`
+- `/mis-cursos`
+- `/aprender/[courseId]`
+- `/panel-docente`
+- `/panel-docente/cursos`
+- `/panel-docente/cursos/nuevo`
+- `/panel-docente/cursos/[id]/editar`
+- `/admin`
+- `/admin/banners`
+- `/admin/cursos`
+- `/admin/usuarios`
+- `/auth/login`
+- `/auth/register`
+- `/perfil`
+
+## Supabase
+
+La integración activa de Supabase vive en:
+
+- `lib/supabase/client.ts`
+- `lib/supabase/server.ts`
+- `supabase/migrations/001_init.sql`
+
+### Setup paso a paso
+
+1. Crear proyecto en Supabase.
+2. Cargar variables en `.env.local`.
+3. Ejecutar SQL de `supabase/migrations/001_init.sql` en SQL Editor.
+4. Verificar buckets de Storage:
+   - `thumbnails` (público)
+   - `course-pdfs` (privado para inscriptos/docente/admin vía policies)
+5. Setear `NEXT_PUBLIC_DEMO_MODE=false` para usar Auth/DB/Storage reales.
+6. En panel docente:
+   - Nuevo/editar curso: upload de thumbnail.
+   - Editar curso: CRUD de módulos y lecciones `video/pdf/text` (PDF sube a Storage y guarda `file_path`).
+
+## Deploy en Vercel
+
+El proyecto está listo para deploy:
+
+1. Importar repo en Vercel.
+2. Configurar variables de entorno.
+3. Build command: `npm run build`.
+
+## Estructura de datos cubierta
+
+- `users`
+- `teacher_profiles`
+- `courses`
+- `modules`
+- `lessons`
+- `enrollments`
+- `lesson_progress`
+- `reviews`
+- `banners`
+- `reports`
+
